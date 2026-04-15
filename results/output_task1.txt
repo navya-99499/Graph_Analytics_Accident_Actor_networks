@@ -1,0 +1,7 @@
+Total Communities with more than 1 node: 130
+
+Top 3 Accident-Prone Regions
+
+1. CommunityID:267; EpicenterLocation:latitude:51.567777,longitude:-0.061357; NumberOfNodes:72; NumberOfEdges:1193; CommunityDensity:0.4667
+2. CommunityID:10; EpicenterLocation:latitude:51.428805,longitude:-0.421131; NumberOfNodes:51; NumberOfEdges:227; CommunityDensity:0.1780
+3. CommunityID:158; EpicenterLocation:latitude:51.535714,longitude:-0.246856; NumberOfNodes:38; NumberOfEdges:284; CommunityDensity:0.4040

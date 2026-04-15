@@ -1,0 +1,179 @@
+Steps:
+1) wsl -d Ubuntu-24.04
+2) cd ~/hadoop-3.3.2
+
+3) START DFS and YARN
+sbin/start-dfs.sh
+sbin/start-yarn.sh
+
+4) jps
+
+5) Create Folder and move input files to Linux system
+mkdir -p ~/proj2-test
+cd ~/proj2-test
+
+cp /mnt/d/Study/2ndSem/BigData/Project2/ActorCollaboration.net .
+cp /mnt/d/Study/2ndSem/BigData/Project2/PopularCoActor.java .
+
+6) compile java code
+javac -d classes -cp "$(hadoop classpath)" PopularCoActor.java
+
+7) create jar file
+jar -cvf popularcoactor.jar -C classes .
+
+8) prepare input folder in HDFS
+hadoop fs -mkdir -p /test/input
+hadoop fs -put -f ActorCollaboration.net /test/input/
+
+9) Run map/reduce job
+hadoop fs -rm -r -f /test/output_part1
+hadoop jar popularcoactor.jar PopularCoActor /test/input /test/output_part1 /test/output_part2
+
+10) check output
+hadoop fs -ls /test/output_part1
+hadoop fs -ls /test/output_part2
+
+11) To view the result
+hadoop fs -cat /test/output_part1/part-r-00000 | head -n 20
+
+12) To keep output in Linux System
+hadoop fs -get /test/output_part1 ./output_part1
+hadoop fs -get /test/output_part2 ./output_part2
+
+cat output_part2/part-r-00000
+
+Re-Run in hadoop
+hadoop fs -rm -r -f /test/output_part1
+hadoop fs -rm -r -f /test/output_part2
+
+
+
+
+# Copy popular-coactors output to a new file
+cp output_part2/part-r-00000 popular_coactors_raw.txt
+
+
+# Open popular_coactors_raw.txt with nano or gedit:
+nano popular_coactors_raw.txt
+# Delete the first line that starts with AverageDegree:
+# At the very top, add this header line:
+ActorNodeID,ActorName,TotalCoActors
+# You need to remove the labels using Find & Replace inside nano.
+1)Press Ctrl + \ (Control + backslash) → this opens “Search and Replace”
+2) In Search for: type
+ActorNodeID:
+press enter
+3) In Replace with: keep it empty
+Press Enter
+4) Then press A (Replace All)
+Repeat the same for the next two labels: ActorName: and TotalCoActors:
+
+Save the file
+Press Ctrl + O → Enter
+
+Exit nano
+Press Ctrl + X
+
+✔ Convert this text file into a CSV file
+mv popular_coactors_raw.txt popular_coactors.csv
+
+Move the file to Windows for Excel
+cp popular_coactors.csv /mnt/d/Study/2ndSem/BigData/Project2/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+cp /mnt/d/Study/2ndSem/BigData/Project2/PopularCoActors.java .
+mv PopularCoActors.java src/
+
+
+javac -classpath "$(hadoop classpath)" -d classes src/PopularCoActors.java
+jar -cvf dist/PopularCoActors.jar -C classes .
+hdfs dfs -rm -r -f /proj2/output_part2
+hadoop jar dist/PopularCoActors.jar PopularCoActors /proj2/output_part1 /proj2/output_part2
+
+
+
+hadoop fs -cat /proj2/output_part2/part-r-00000 | head -n 20
+
+hadoop fs -get /proj2/output_part2/part-r-00000 ~/actor-mr-single/output_part2.txt
+cat ~/actor-mr-single/output_part2.txt
+
+
+
+
+13) STOP DFS and YARN
+sbin/stop-dfs.sh
+sbin/stop-yarn.sh
+
+
+Validate DataSet
+hdfs dfs -ls /input
+
+
+To Remove any work
+hadoop fs -rm -r -f /proj2/output_part2
+rm -f ~/actor-mr-single/output_part2.txt
+rm -f ~/actor-mr-single/src/PopularCoActors.java
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# 1. Copy files from Windows → Linux
+mkdir -p ~/actor-mr-single
+cd ~/actor-mr-single
+cp /mnt/d/Study/2ndSem/BigData/Project2/ActorCollaboration.net .
+cp /mnt/d/Study/2ndSem/BigData/Project2/DegreeCountSingle.java .
+
+# 2. Organize project
+mkdir -p src classes dist
+mv DegreeCountSingle.java src/
+
+# 3. Compile
+javac -d classes -cp "$(hadoop classpath)" src/DegreeCountSingle.java
+
+# 4. Package into JAR
+jar cf dist/degreecount.jar -C classes .
+
+# 5. Prepare HDFS input
+hdfs dfs -mkdir -p /proj2/input
+hdfs dfs -put -f ActorCollaboration.net /proj2/input/
+
+# 6. Run MapReduce job
+hdfs dfs -rm -r -f /proj2/output_part1
+hadoop jar dist/degreecount.jar DegreeCountSingle /proj2/input /proj2/output_part1
+
+# 7. View output
+hdfs dfs -cat /proj2/output_part1/part-r-00000 | head -n 20
+
+# 8. (Optional) Copy output to local
+hdfs dfs -get /proj2/output_part1/part-r-00000 ~/actor-mr-single/output_part1.txt
+
+
+
+
+
+
+
+
+
