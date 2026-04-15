@@ -2,8 +2,8 @@
 
 This project implements **graph analytics and distributed data processing** on real-world datasets using:
 
-- 🧠 Python (Graph Analysis & Visualization)
-- ⚡ Hadoop MapReduce (Scalable Graph Processing)
+-  Python (Graph Analysis & Visualization)
+-  Hadoop MapReduce (Scalable Graph Processing)
 
 The goal is to extract meaningful insights from complex networks by identifying **accident-prone regions** and **popular co-actors**.
 
@@ -39,6 +39,100 @@ Implemented using a **two-stage MapReduce pipeline**:
 - Job 2 → Popular Actor Identification  
 
 ---
+## 🔄 Project Workflow / Approach
+
+This project was completed in two parts: **Python-based graph analysis** and **Hadoop MapReduce-based distributed processing**.
+
+### **Task 1: Accident Graph Analysis using Python**
+
+#### **1. Data Understanding**
+- Loaded the `Accident.net` graph dataset, where:
+  - **Nodes** represent accident locations
+  - **Edges** connect locations that occurred within 10 km of each other :contentReference[oaicite:0]{index=0}
+
+#### **2. Graph Construction**
+- Parsed the `.net` file
+- Extracted node IDs, latitude, and longitude labels
+- Built an undirected graph for analysis
+
+#### **3. Community Detection**
+- Applied a community detection algorithm to identify accident-prone regions
+- Interpreted each **community** as an accident-prone region, following the project requirement :contentReference[oaicite:1]{index=1}
+
+#### **4. Top 3 Region Identification**
+- Ranked communities by number of nodes
+- Selected the **top 3 largest communities** as the most accident-prone regions :contentReference[oaicite:2]{index=2}
+
+#### **5. Epicenter Detection**
+- For each top community, identified the most central accident location as the **epicenter**
+- Used graph-centrality logic to determine the most influential node inside each region
+- Generated structured output containing:
+  - Community ID
+  - Epicenter location
+  - Number of nodes
+  - Number of edges
+  - Community density :contentReference[oaicite:3]{index=3}
+
+#### **6. Geographical Visualization**
+- Plotted the top 3 accident-prone regions on an interactive map
+- Used different colors for each region
+- Highlighted epicenters using distinct markers
+- Added user-friendly controls such as region filtering and map navigation tools :contentReference[oaicite:4]{index=4}
+
+---
+
+### **Task 2: Actor Collaboration Analysis using Hadoop MapReduce**
+
+#### **1. Data Understanding**
+- Loaded the `ActorCollaboration.net` dataset, where:
+  - **Nodes** represent actors
+  - **Edges** represent co-acting relationships :contentReference[oaicite:5]{index=5}
+
+#### **2. Environment Setup**
+- Configured Hadoop in a Linux / WSL environment
+- Started DFS and YARN services
+- Prepared HDFS input directories for MapReduce execution :contentReference[oaicite:6]{index=6}
+
+#### **3. Job 1: Degree Computation**
+- Implemented a mapper to:
+  - Read actor nodes
+  - Read collaboration edges
+  - Emit actor relationships
+- Implemented a reducer to:
+  - Count the degree of each actor
+  - Store actor name and total co-actors
+- Used Hadoop counters to compute:
+  - Total number of nodes
+  - Total number of edges :contentReference[oaicite:7]{index=7}
+
+#### **4. Job 2: Popular Co-Actor Identification**
+- Read the output of Job 1
+- Computed average degree using:
+
+  `Average Degree = (2 × Number of Edges) / Number of Nodes`
+
+- Filtered actors whose degree was greater than the average degree
+- Produced the final list of **popular co-actors** :contentReference[oaicite:8]{index=8}
+
+#### **5. Output Post-Processing**
+- Exported MapReduce output from HDFS to the local system
+- Cleaned and converted the results into CSV format for easier analysis in spreadsheets :contentReference[oaicite:9]{index=9}
+
+#### **6. Insight Generation**
+- Analyzed the top 50 popular co-actors
+- Derived insights such as:
+  - genre distribution
+  - domestic vs international career spread
+- Summarized findings using charts and supporting analysis files, as required in the project brief :contentReference[oaicite:10]{index=10}
+
+---
+
+### **Overall Approach**
+- Used **graph theory** to model relationships in both datasets
+- Applied **community detection and centrality analysis** for accident hotspot identification
+- Used **distributed computing with Hadoop MapReduce** for scalable actor network processing
+- Combined analytics, visualization, and large-scale processing into one end-to-end project
+---
 
 ## 📊 Key Results
 
@@ -65,21 +159,23 @@ Implemented using a **two-stage MapReduce pipeline**:
 
 ### 🌍 Domestic vs International Career Distribution
 
-![Career Distribution](results/career_distribution.png)
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/c2f98289-672d-4897-80ef-5c7f360d9ee9" />
 
-- 🌐 66% actors have international careers  
-- 🏠 34% actors are primarily domestic  
+
+-  66% actors have international careers  
+-  34% actors are primarily domestic  
 - Indicates strong global collaboration trends  
 
 ---
 
 ### 🎭 Genre Distribution Among Top Co-Actors
 
-![Genre Distribution](results/genre_distribution.png)
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/b5380d04-059a-4e55-9432-7adfdffe2ec6" />
 
-- 🎬 Drama (50) and Thriller (49) dominate  
-- 💥 Action, Comedy, Romance are highly frequent  
-- 📉 Niche genres have minimal presence  
+
+-  Drama (50) and Thriller (49) dominate  
+-  Action, Comedy, Romance are highly frequent  
+-  Niche genres have minimal presence  
 
 ---
 
@@ -93,15 +189,17 @@ Implemented using a **two-stage MapReduce pipeline**:
 - 🎯 Epicenters highlighted distinctly  
 - 🔍 Zoom, hover, and filtering enabled  
 
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/9b04eefc-2843-4209-8836-d8c8dc20c657" />
+
 
 ---
 
 ## ⚙️ Tech Stack
 
-- 🐍 Python (NetworkX, Pandas, NumPy)  
-- 📊 Plotly (Visualization)  
-- ⚡ Hadoop MapReduce (Java)  
-- 🗂️ HDFS (Distributed Storage)  
+-  Python (NetworkX, Pandas, NumPy)  
+-  Plotly (Visualization)  
+-  Hadoop MapReduce (Java)  
+-  HDFS (Distributed Storage)  
 
 ---
 
@@ -130,6 +228,7 @@ Ensure Hadoop services are running before executing MapReduce jobs.
 
 ## 📂 Project Structure
 
+```
 Graph_Analytics_Accident_Actor_networks/
 │
 ├── data/
@@ -158,6 +257,7 @@ Graph_Analytics_Accident_Actor_networks/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
+```
 ---
 
 ## ▶️ How to Run
@@ -171,13 +271,13 @@ jupyter notebook notebooks/accident_graph_analysis.ipynb
 
 ### 🔹 Task 2 (Hadoop MapReduce)
 
-# Compile Java code  
+### Compile Java code  
 javac -d classes -cp "$(hadoop classpath)" PopularCoActor.java  
 
-# Create JAR file  
+### Create JAR file  
 jar -cvf popularcoactor.jar -C classes .  
 
-# Run MapReduce job  
+### Run MapReduce job  
 hadoop jar popularcoactor.jar PopularCoActor input output1 output2  
 
 ---
@@ -195,17 +295,10 @@ hadoop jar popularcoactor.jar PopularCoActor input output1 output2
 
 This project demonstrates:
 
-- 📊 Advanced graph analytics  
-- ⚡ Distributed computing using Hadoop  
-- 🌍 Real-world data insights generation  
+-  Advanced graph analytics  
+-  Distributed computing using Hadoop  
+-  Real-world data insights generation  
 
----
-
-## 📌 Future Improvements
-
-- Real-time streaming integration  
-- Web-based dashboard deployment  
-- Graph Neural Networks (GNNs)  
 
 
 
